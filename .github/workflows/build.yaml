@@ -5,50 +5,48 @@ on:
     branches:
       - source
 
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
     steps:
-      # Checkout source branch
       - name: Checkout Source
         uses: actions/checkout@v5
         with:
           ref: source
 
-      # Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'yarn'
 
-      # Install dependencies and build
       - name: Install and Build
         run: |
           yarn install
           yarn global add hexo-cli
           hexo generate
 
-      # Deploy to master branch
-      - name: Deploy to Master
-        run: |
-          # Clone the master branch
-          git clone --branch master https://github.com/${{ github.repository }}.git master-branch
-          
-          # Clear old files and copy new built files
-          rm -rf master-branch/*
-          cp -r public/* master-branch/
-          
-          # Configure git
-          cd master-branch
-          git config user.name "GitHub Action"
-          git config user.email "action@github.com"
-          git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.username }}/${{ github.repository }}"
-          
-          # Commit and push
-          git add .
-          git commit -m "Deploy built site from source - ${{ github.sha }}"
-          git push --force origin master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
