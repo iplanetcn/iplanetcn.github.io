@@ -1,7 +1,6 @@
 # iplanetcn.github.io
 
-[![Build Status](https://github.com/iplanetcn/iplanetcn.github.io/actions/workflows/build.yaml/badge.svg)](https://github.com/iplanetcn/iplanetcn.github.io/actions/workflows/build.yaml)
-[![Pages](https://github.com/iplanetcn/iplanetcn.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/iplanetcn/iplanetcn.github.io/actions/workflows/pages/pages-build-deployment)
+[![Build and Deploy](https://github.com/iplanetcn/iplanetcn.github.io/actions/workflows/build.yaml/badge.svg)](https://github.com/iplanetcn/iplanetcn.github.io/actions/workflows/build.yaml)
 
 [John's Blog](https://iplanetcn.github.io/) — 基于 [Hexo](https://hexo.io/) 与 [NexT](https://theme-next.js.org/) 的个人博客源码。
 
@@ -17,12 +16,11 @@
 
 ## 分支说明
 
-| 分支 | 用途 |
-|------|------|
-| `source` | 博客源码（日常开发与推送分支） |
-| `master` | 静态站点产物 / GitHub Pages 发布相关 |
+仓库只保留 **`main`** 一条分支：博客源码与工作分支；推送后由 Actions 构建并发布到 GitHub Pages。
 
-推送到 `source` 后，[GitHub Actions](.github/workflows/build.yaml) 会自动执行 `hexo generate`，并将 `public/` 部署到 GitHub Pages。
+旧的 `source` / `master` 双分支流程已废弃（不再把静态产物推回仓库）。
+
+推送到 `main` 后，[GitHub Actions](.github/workflows/build.yaml) 会自动执行 `hexo generate`，再通过 `actions/deploy-pages` 发布。
 
 ## 快速开始
 
@@ -37,7 +35,6 @@
 ```bash
 git clone https://github.com/iplanetcn/iplanetcn.github.io.git
 cd iplanetcn.github.io
-git checkout source
 yarn install
 ```
 
@@ -75,7 +72,6 @@ hexo server -p 5000    # 指定端口
 | `yarn build` | `hexo generate` | 生成静态站点到 `public/` |
 | `yarn clean` | `hexo clean` | 清理缓存与 `public/` |
 | `yarn server` | `hexo server` | 启动本地预览服务 |
-| `yarn deploy` | `hexo deploy` | 通过 git 部署（见下方「手动部署」） |
 
 ## Hexo 常用操作
 
@@ -148,32 +144,13 @@ hexo clean             # 删除 public/ 与 db.json 等缓存
 
 ## 部署
 
-### 自动部署（推荐）
+发布方式只有一种：推送 `main` → GitHub Actions。
 
-1. 在 `source` 分支提交并推送改动  
-2. Actions 工作流 `Build and Deploy Hexo Blog` 自动构建并发布  
+1. 在 `main` 提交并推送改动  
+2. 工作流 `Build and Deploy Hexo Blog`（[`.github/workflows/build.yaml`](.github/workflows/build.yaml)）执行 `hexo generate`，再部署到 GitHub Pages  
 3. 站点地址：<https://iplanetcn.github.io/>
 
-### 手动部署
-
-若本地使用 `hexo-deployer-git`：
-
-```bash
-yarn clean
-yarn build
-yarn deploy
-```
-
-部署目标在 `_config.yml`：
-
-```yaml
-deploy:
-  type: git
-  repo: https://github.com/iplanetcn/iplanetcn.github.io.git
-  branch: master
-```
-
-> 日常协作请优先推送 `source` 走 CI，避免与 Actions 产物互相覆盖。
+无需本地 `hexo deploy`。
 
 ## 目录结构
 

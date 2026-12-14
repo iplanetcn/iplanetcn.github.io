@@ -3,7 +3,7 @@ name: Build and Deploy Hexo Blog
 on:
   push:
     branches:
-      - source
+      - main
 
 permissions:
   contents: read
@@ -18,10 +18,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Source
+      - name: Checkout
         uses: actions/checkout@v5
-        with:
-          ref: source
 
       - name: Setup Node.js
         uses: actions/setup-node@v5

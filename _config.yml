@@ -98,8 +98,6 @@ ignore:
 theme: next
 
 # Deployment
+## Site is published by GitHub Actions (push to `main`), not hexo-deployer-git.
 ## Docs: https://hexo.io/docs/deployment.html
-deploy:
-  type: git
-  repo: https://github.com/iplanetcn/iplanetcn.github.io.git
-  branch: master
+# deploy:
